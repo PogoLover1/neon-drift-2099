@@ -71,6 +71,20 @@ h1{margin:0;font-size:clamp(34px,10vw,70px);color:#f2b51d}
 .c{display:none}
 #tap{width:min(64%,265px);bottom:calc(158px + env(safe-area-inset-bottom))}
 @media(max-height:520px){#title{height:74px;margin-top:52px}#picks{top:128px;bottom:auto;gap:8px}#picks button{height:56px;padding:0}#tap{width:210px;bottom:126px}}
+#set{background:#070d12e6}
+#panel{display:flex;flex-direction:column;gap:10px;width:min(88%,330px);padding:18px;border:1px solid #ffffff24;border-radius:22px;background:#101c24;box-shadow:0 18px 50px #000a}
+#panel h1{margin:0 0 4px;font-size:30px}
+#set #panel button{width:100%;margin:0}
+#set #res{background:#f2b51d;color:#10181e;font-size:21px;padding:15px}
+#panel .two{display:flex;gap:10px}
+#panel .two button,#panel .row{border:1px solid #ffffff26;background:#17272f;color:#fff}
+#panel small{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#8ea6b3}
+#panel b{font-size:16px;color:#ffc93c}
+#panel .two button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 4px}
+#panel .row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px}
+#set #quit{background:none;border:0;color:#ff8a7a;font-size:15px;padding:8px}
+#note{font-size:12px;color:#8ea6b3}
+@media(max-height:520px){#panel{gap:6px;padding:10px}#panel h1{font-size:20px}#set #res{padding:8px;font-size:17px}#panel .two button,#panel .row{padding:6px 12px}#set #quit{padding:2px}#note{display:none}}
 </style></head><body>
 <div id="top"><span>Distance<b id="di">0 m</b></span><span>Score<b id="sc">0</b></span><span>Best<b id="hi">0</b></span></div>
 <svg id="gauge" viewBox="0 0 160 100"><text id="spd" x="80" y="80" text-anchor="middle" fill="#fff" font-size="32" font-weight="700">0</text><text x="80" y="96" text-anchor="middle" fill="#ccc" font-size="12">km/h</text></svg>
@@ -80,8 +94,11 @@ h1{margin:0;font-size:clamp(34px,10vw,70px);color:#f2b51d}
 <path d="M82 17H298L314 33V67L298 83H82L66 67V33Z" fill="none" stroke="#ffe58a" stroke-width="1.2" opacity=".7"/>
 <path d="M100 17l7 -9h7l-7 9z M100 92l7 -9h7l-7 9zM118 17l7 -9h7l-7 9z M118 92l7 -9h7l-7 9zM240 17l7 -9h7l-7 9z M240 92l7 -9h7l-7 9zM258 17l7 -9h7l-7 9z M258 92l7 -9h7l-7 9z" fill="#ffcc33"/>
 <text x="190" y="59" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="900" font-size="25" fill="#fff8e0">TAP TO PLAY</text>
-<g fill="none" stroke="#ffcc33" stroke-width="6"><path class="c c0" d="M6 30l14 20l-14 20" /><path class="c c1" d="M19 30l14 20l-14 20" /><path class="c c2" d="M32 30l14 20l-14 20" /><path class="c c0" d="M374 30l-14 20l14 20" /><path class="c c1" d="M361 30l-14 20l14 20" /><path class="c c2" d="M348 30l-14 20l14 20" /></g></svg><div style="position:absolute;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));font-size:12px;opacity:.6">v8</div><div id="picks"><button id="skin2"><svg viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.500 5.500h7a2 2 0 0 1 1.9 1.300L19 11M4 11h16a1 1 0 0 1 1 1v5H3v-5a1 1 0 0 1 1-1zM5 17v2.500M19 17v2.500M6.500 14h2M15.500 14h2"/></svg><span>Cars</span></button><button id="md2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M18.700 5.300l-1.800 1.800M7.100 16.900l-1.800 1.800"/></svg><span>Mode</span></button></div></div>
-<div class="scr" id="set"><h1>Paused</h1><button id="res">Resume</button><button id="snd"></button><button id="md"></button><button id="skin"></button><button id="ctl"></button><button id="quit">Quit</button><div id="note"></div></div>
+<g fill="none" stroke="#ffcc33" stroke-width="6"><path class="c c0" d="M6 30l14 20l-14 20" /><path class="c c1" d="M19 30l14 20l-14 20" /><path class="c c2" d="M32 30l14 20l-14 20" /><path class="c c0" d="M374 30l-14 20l14 20" /><path class="c c1" d="M361 30l-14 20l14 20" /><path class="c c2" d="M348 30l-14 20l14 20" /></g></svg><div style="position:absolute;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));font-size:12px;opacity:.6">v10</div><div id="picks"><button id="skin2"><svg viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.500 5.500h7a2 2 0 0 1 1.9 1.300L19 11M4 11h16a1 1 0 0 1 1 1v5H3v-5a1 1 0 0 1 1-1zM5 17v2.500M19 17v2.500M6.500 14h2M15.500 14h2"/></svg><span>Cars</span></button><button id="md2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M18.700 5.300l-1.800 1.800M7.100 16.900l-1.800 1.800"/></svg><span>Mode</span></button></div></div>
+<div class="scr" id="set"><div id="panel"><h1>Paused</h1><button id="res">▶ Resume</button>
+<div class="two"><button id="skin"></button><button id="md"></button></div>
+<button class="row" id="snd"></button><button class="row" id="ctl"></button>
+<button id="quit">Quit to Home</button><div id="note"></div></div></div>
 <div class="scr" id="end" style="background:#0d171cee"><h1 id="et">Crashed</h1><div id="es" style="font-size:54px;font-weight:700;color:#8fe04a"></div><div id="rows" style="width:min(300px,86%);line-height:1.9"></div><button id="again">Race again</button><button id="home">Home</button></div>
 <div id="box"><div id="bh"><b id="bt"></b><button id="bx" aria-label="Close">✕</button></div><div id="grid"></div></div>
 <div id="pop" style="position:fixed;top:24%;width:100%;text-align:center;font-size:26px;font-weight:700;color:#8fe04a;pointer-events:none"></div>
@@ -273,7 +290,7 @@ function layer(file,a,b){const L={gain:AC.createGain(),src:null};L.gain.gain.val
   const data=seam(d.getChannelData(0),d.sampleRate,a,b),buf=AC.createBuffer(1,data.length,d.sampleRate);buf.getChannelData(0).set(data);
   L.src=AC.createBufferSource();L.src.buffer=buf;L.src.loop=true;L.src.connect(L.gain);L.src.start()}).catch(()=>{});return L}
 const engine=layer('engine.mp3',.1,.95),accel=layer('boost.mp3',.1,.95);
-function mix(on,boost,speed){const t=AC.currentTime;engine.gain.gain.setTargetAtTime(on&&!boost?.7:0,t,.12);accel.gain.gain.setTargetAtTime(on&&boost?1:0,t,.12);
+function mix(on,boost,speed){const t=AC.currentTime;engine.gain.gain.setTargetAtTime(on&&!boost?.45:0,t,.12);accel.gain.gain.setTargetAtTime(on&&boost?.8:0,t,.12);
  if(engine.src)engine.src.playbackRate.setTargetAtTime(Math.max(.8,Math.min(1.5,.7+speed/300)),t,.1)}
 document.addEventListener('visibilitychange',()=>{document.hidden?AC.suspend():AC.resume()});
 const sfx=n=>{if(!S[n])return;try{S[n].currentTime=0;S[n].play().catch(()=>{})}catch(e){}};
@@ -281,11 +298,12 @@ let lean=0,camX=0;
 function reset(){lean=camX=steer=0;x=0;dist=score=0;near=topSpd=popT=0;$('pop').textContent='';traffic.forEach(c=>c.userData.passed=false);speed=120;base=null;tilt=0;
  traffic.forEach((c,i)=>{c.position.set(pick(LANES),.65,-55-i*29);sync(c)})}
 function release(){keys.l=keys.r=keys.g=0;touches.clear()}
+function setRow(id,name,value){$(id).innerHTML=`<small>${name}</small><b>${value}</b>`}
 function ui(){const play=state=='play';if(!play){mix(false,false,0);boosting=false}
  for(const id of['L','R'])$(id).style.display=play&&mode=='btn'?'block':'none';
  $('menu').style.display=state=='menu'?'flex':'none';$('end').style.display=state=='over'?'flex':'none';$('set').style.display=state=='pause'?'flex':'none';
- $('gear').style.display=state=='pause'?'none':'block';
- $('ctl').textContent='Controls: '+(mode=='tilt'?'Tilt':'Buttons');$('hi').textContent=best;
+ $('gear').style.display=state=='pause'?'none':'block';$('gauge').style.display=state=='pause'?'none':'';
+ setRow('ctl','Controls',mode=='tilt'?'Tilt':'Buttons');$('hi').textContent=best;
  $('note').textContent=mode=='tilt'?'Tilt to steer. Hold the screen to speed up.':'Hold the screen to go faster.'}
 async function askTilt(){const D=window.DeviceOrientationEvent;let ok=!!D;
  if(D&&D.requestPermission){try{ok=await D.requestPermission()=='granted'}catch(e){ok=false}}
@@ -349,7 +367,7 @@ function setMood(){const m=MODES[mood];
  winM.color.setScalar(m.win);haze.visible=false;
  orb.visible=!!m.orb;if(m.orb){orb.material.color.set(m.orb[0]);orb.scale.setScalar(m.orb[1])}rain.visible=mood=='rain';
  me.children[0].material.color.set(m.car);
- $('md').textContent='Mode: '+m.name}
+ setRow('md','Mode',m.name)}
 // car paints: [id, name, best score needed, colour at (u,v) in 0..1 -> [r,g,b,shine,alpha]]
 const hsh=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
 const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f*=f*(3-2*f);g*=g*(3-2*g);return(hsh(i,j)*(1-f)+hsh(i+1,j)*f)*(1-g)+(hsh(i,j+1)*(1-f)+hsh(i+1,j+1)*f)*g};
@@ -380,7 +398,7 @@ function painted(im,w,h,fn){const c=document.createElement('canvas');c.width=w;c
  if(fn){const p=x.getImageData(0,0,w,h);repaint(p.data,w,h,fn);x.putImageData(p,0,0)}return c}
 function setSkin(){const want=skin,fn=carOf(skin)[3];for(const n in carURI){const im=new Image();im.onload=()=>{if(want!=skin)return;
   carTex[n].image=painted(im,im.width,im.height,fn);carTex[n].needsUpdate=true};im.src=carURI[n]}
- $('skin').textContent='Car: '+carOf(skin)[1]}
+ setRow('skin','Car',carOf(skin)[1])}
 // picker box with pictures
 const thumbs={};
 function modeThumb(m){const c=document.createElement('canvas');c.width=300;c.height=200;const x=c.getContext('2d');
@@ -406,7 +424,7 @@ function openBox(kind){boxKind=kind;$('box').style.display='flex';$('grid').inne
     lock?'🔒 Best score '+c[2]:c[0]==skin?'Selected':'Tap to select',c[0]==skin,lock,()=>{skin=c[0];store.set('nd_skin',skin);setSkin();openBox(kind)})}};
  im.src=carURI.straight}
 let soundOn=store.get('nd_sound')!='0';
-function setSound(){for(const n in S)S[n].muted=!soundOn;master.gain.value=soundOn?1:0;$('snd').textContent='Sound: '+(soundOn?'On':'Off')}
+function setSound(){for(const n in S)S[n].muted=!soundOn;master.gain.value=soundOn?1:0;setRow('snd','Sound',soundOn?'On':'Off')}
 const after=(o,k)=>{const l=Object.keys(o);return l[(l.indexOf(k)+1)%l.length]};
 for(const[id,k]of[['md','mode'],['md2','mode'],['skin','car'],['skin2','car']])$(id).onclick=e=>{e.stopPropagation();openBox(k)};
 $('bx').onclick=()=>{$('box').style.display='none';boxKind=null};
