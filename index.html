@@ -318,9 +318,9 @@ let speed=0,dist=0,score=0,steer=0,tilt=0,base=null,got=false,x=0,last=0,time=0,
 const keys={l:0,r:0,g:0},touches=new Set();
 // touch = crash: our half width 1.70 + theirs, minus a paint-thin margin
 const hits=(dx,dz,u)=>Math.abs(dx)<1.7+u.wide-.06&&Math.abs(dz)<u.half+.3;
-const DIFF={easy:{name:'Easy',g0:29,g1:17.5,add:0,tv:.62,turn:0,note:'Seedha traffic',col:'#8fe04a',n:1},
- medium:{name:'Medium',g0:23,g1:15.5,add:22,tv:.70,turn:0,note:'Tez aur zyada traffic',col:'#ffc93c',n:2},
- hard:{name:'Hard',g0:22,g1:16,add:30,tv:.70,turn:.75,note:'Cars blinker dekar lane badlengi',col:'#ff5a4a',n:3}};
+const DIFF={easy:{name:'Easy',g0:29,g1:17.5,add:0,tv:.62,turn:0,note:'Steady traffic',col:'#8fe04a',n:1},
+ medium:{name:'Medium',g0:23,g1:15.5,add:22,tv:.70,turn:0,note:'Faster and heavier traffic',col:'#ffc93c',n:2},
+ hard:{name:'Hard',g0:22,g1:16,add:30,tv:.70,turn:.75,note:'Cars signal and switch lanes',col:'#ff5a4a',n:3}};
 let diff=store.get('nd_diff');if(!DIFF[diff])diff='easy';
 const gap=()=>Math.max(DIFF[diff].g1,DIFF[diff].g0-dist/170);
 // one car at a time: blink first, then slide into the next lane if it is clear
