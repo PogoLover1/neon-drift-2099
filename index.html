@@ -262,14 +262,26 @@ const keys={l:0,r:0,g:0},touches=new Set();
 // touch = crash: our half width 1.70 + theirs, minus a paint-thin margin
 const hits=(dx,dz,u)=>Math.abs(dx)<1.7+u.wide-.06&&Math.abs(dz)<u.half+.3;
 const gap=()=>Math.max(17.5,29-dist/170);
-const S={};for(const n of['engine','boost','crash']){S[n]=new Audio(n+'.mp3');S[n].preload='auto'}
-S.engine.loop=S.boost.loop=true;S.engine.preservesPitch=false;S.engine.volume=.7;let boosting=false;
+const S={crash:new Audio('crash.mp3')};S.crash.preload='auto';let boosting=false;
+// engine and acceleration: both loop all the time, only their volumes change
+const AC=new(window.AudioContext||window.webkitAudioContext)(),master=AC.createGain();master.connect(AC.destination);
+// cut the middle out of a clip and blend its end into its start so the repeat can't be heard
+function seam(ch,sr,a,b){const from=Math.floor(ch.length*a),len=Math.floor(ch.length*b)-from,X=Math.floor(Math.min(sr*.4,from,len/3)),o=new Float32Array(len);
+ for(let i=0;i<len;i++){o[i]=ch[from+i];const j=i-(len-X);if(j>=0){const t=(j+1)/X*Math.PI/2;o[i]=o[i]*Math.cos(t)+ch[from-X+j]*Math.sin(t)}}return o}
+function layer(file,a,b){const L={gain:AC.createGain(),src:null};L.gain.gain.value=0;L.gain.connect(master);
+ fetch(file).then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>AC.decodeAudioData(d,ok,no))).then(d=>{
+  const data=seam(d.getChannelData(0),d.sampleRate,a,b),buf=AC.createBuffer(1,data.length,d.sampleRate);buf.getChannelData(0).set(data);
+  L.src=AC.createBufferSource();L.src.buffer=buf;L.src.loop=true;L.src.connect(L.gain);L.src.start()}).catch(()=>{});return L}
+const engine=layer('engine.mp3',.2,.95),accel=layer('boost.mp3',.43,.8);
+function mix(on,boost,speed){const t=AC.currentTime;engine.gain.gain.setTargetAtTime(on&&!boost?.7:0,t,.12);accel.gain.gain.setTargetAtTime(on&&boost?1:0,t,.12);
+ if(engine.src)engine.src.playbackRate.setTargetAtTime(Math.max(.8,Math.min(1.5,.7+speed/300)),t,.1)}
+document.addEventListener('visibilitychange',()=>{document.hidden?AC.suspend():AC.resume()});
 const sfx=n=>{if(!S[n])return;try{S[n].currentTime=0;S[n].play().catch(()=>{})}catch(e){}};
 let lean=0,camX=0;
 function reset(){lean=camX=steer=0;x=0;dist=score=0;near=topSpd=popT=0;$('pop').textContent='';traffic.forEach(c=>c.userData.passed=false);speed=120;base=null;tilt=0;
  traffic.forEach((c,i)=>{c.position.set(pick(LANES),.65,-55-i*29);sync(c)})}
 function release(){keys.l=keys.r=keys.g=0;touches.clear()}
-function ui(){const play=state=='play';if(!play){S.engine.pause();S.boost.pause();boosting=false}
+function ui(){const play=state=='play';if(!play){mix(false,false,0);boosting=false}
  for(const id of['L','R'])$(id).style.display=play&&mode=='btn'?'block':'none';
  $('menu').style.display=state=='menu'?'flex':'none';$('end').style.display=state=='over'?'flex':'none';$('set').style.display=state=='pause'?'flex':'none';
  $('gear').style.display=state=='pause'?'none':'block';
@@ -280,7 +292,7 @@ async function askTilt(){const D=window.DeviceOrientationEvent;let ok=!!D;
  if(!ok)noTilt()}
 function noTilt(){mode='btn';ui();$('note').textContent='Tilt is not available here, so buttons are on.';if(state=='play'){paused=true;state='pause';release();ui();$('note').textContent='No tilt sensor access. Open the https link in Chrome or Safari, or use buttons.'}}
 function watch(){got=false;base=null;if(mode=='tilt')setTimeout(()=>{if(!got&&state=='play'&&mode=='tilt')noTilt()},1500)}
-async function play(fresh){S.crash.pause();S.engine.play().catch(()=>{});if(mode=='tilt')await askTilt();if(fresh)reset();release();state='play';ui();watch()}
+async function play(fresh){S.crash.pause();AC.resume();if(mode=='tilt')await askTilt();if(fresh)reset();release();state='play';ui();watch()}
 $('menu').onclick=()=>play(true);
 $('again').onclick=()=>{if(performance.now()-overAt>700)play(true)};$('home').onclick=()=>$('quit').onclick();
 let near=0,topSpd=0,popT=0;
@@ -394,7 +406,7 @@ function openBox(kind){boxKind=kind;$('box').style.display='flex';$('grid').inne
     lock?'🔒 Best score '+c[2]:c[0]==skin?'Selected':'Tap to select',c[0]==skin,lock,()=>{skin=c[0];store.set('nd_skin',skin);setSkin();openBox(kind)})}};
  im.src=carURI.straight}
 let soundOn=store.get('nd_sound')!='0';
-function setSound(){for(const n in S)S[n].muted=!soundOn;$('snd').textContent='Sound: '+(soundOn?'On':'Off')}
+function setSound(){for(const n in S)S[n].muted=!soundOn;master.gain.value=soundOn?1:0;$('snd').textContent='Sound: '+(soundOn?'On':'Off')}
 const after=(o,k)=>{const l=Object.keys(o);return l[(l.indexOf(k)+1)%l.length]};
 for(const[id,k]of[['md','mode'],['md2','mode'],['skin','car'],['skin2','car']])$(id).onclick=e=>{e.stopPropagation();openBox(k)};
 $('bx').onclick=()=>{$('box').style.display='none';boxKind=null};
@@ -404,7 +416,7 @@ reset();ui();$('msg').textContent=best;
 function loop(t){requestAnimationFrame(loop);const dt=state=='pause'?0:Math.min((t-last)/1000||0,.05);last=t;time+=dt;
  const on=state=='play';
  if(on){const boost=touches.size>0||keys.g,cruise=Math.min(235,130+dist*.045);
-  if(!!boost!==boosting){boosting=!!boost;if(boosting){S.engine.pause();sfx('boost')}else{S.boost.pause();S.engine.play().catch(()=>{})}}S.engine.playbackRate=Math.max(.6,Math.min(2,.55+speed/230));
+  boosting=!!boost;mix(true,boosting,speed);
   speed+=((boost?cruise+90:cruise)-speed)*Math.min(1,dt*(boost?1.2:.8));
   const k=keys.r-keys.l;const want=k||(mode=='tilt'?tilt:0);steer+=(want-steer)*(1-Math.exp(-dt*(want?5.5:7.5)));
   x=Math.max(-6.9,Math.min(6.9,x+steer*12*dt));const m=speed/3.6*dt;dist+=m;score+=m*(boost?2:1)}
