@@ -1,4 +1,4 @@
-const CACHE_NAME='neon-drift-v19';
+const CACHE_NAME='neon-drift-v20';
 const FILES=['./','index.html','manifest.json','icon-192.png','icon-512.png','engine.mp3','boost.mp3','crash.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('neon-drift-')&&n!==CACHE_NAME).map(n=>caches.delete(n)))).then(()=>clients.claim()))});

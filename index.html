@@ -88,6 +88,18 @@ h1{margin:0;font-size:clamp(34px,10vw,70px);color:#f2b51d}
 #rot{display:none;position:fixed;inset:0;z-index:99;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0a101a;color:#f5b62e;font-size:20px;text-align:center}
 #rot b{font-size:64px}
 #rotsw{margin-top:18px;padding:10px 18px;border:1px solid #f5b62e;border-radius:10px;background:none;color:#fff;font:inherit;font-size:15px}
+/* short landscape screen, e.g. a browser tab with its address bar */
+@media (orientation:landscape) and (max-height:520px){
+#title{height:64px;margin-top:54px}
+#tap{width:200px;bottom:10px}
+body:has(#menu[style*="flex"]) #gauge{display:none}
+#picks{top:78px;gap:6px}#picks button{height:54px;gap:3px}#picks svg{width:22px;height:22px}
+#end{flex-direction:row;flex-wrap:wrap;align-content:safe center;gap:4px 14px;overflow-y:auto}
+#end h1{flex-basis:100%;font-size:30px;line-height:1.1}
+#end #es{flex-basis:100%;font-size:32px!important;line-height:1.1}
+#end #rows{flex-basis:100%;max-width:300px;margin:0 calc(50% - 150px);font-size:13px;line-height:1.5!important}
+#end button{width:150px;padding:7px;font-size:15px;margin-top:4px}
+}
 </style></head><body>
 <div id="top"><span>Distance<b id="di">0 m</b></span><span>Score<b id="sc">0</b></span><span>Best<b id="hi">0</b></span></div>
 <svg id="gauge" viewBox="0 0 160 100"><text id="spd" x="80" y="80" text-anchor="middle" fill="#fff" font-size="32" font-weight="700">0</text><text x="80" y="96" text-anchor="middle" fill="#ccc" font-size="12">km/h</text></svg>
@@ -378,7 +390,11 @@ function lockScreen(){try{const p=screen.orientation&&screen.orientation.lock&&s
 function setScreen(v){orn=v;store.set('nd_orn',v);setRow('orn','Screen',v=='v'?'Vertical':'Horizontal');
  $('rotsw').textContent=v=='v'?'Play horizontal instead':'Play vertical instead';lockScreen()}
 
-async function play(fresh){S.crash.pause();AC.resume();if(mode=='tilt')await askTilt();if(fresh)reset();release();state='play';ui();watch();hint()}
+async function play(fresh){
+ // phone browser tab: go full screen (must happen right on the tap)
+ const d=document.documentElement;if(touchDev()&&!mq('(display-mode:standalone)')&&!mq('(display-mode:fullscreen)')&&!document.fullscreenElement&&d.requestFullscreen){
+  try{d.requestFullscreen({navigationUI:'hide'}).then(lockScreen,()=>{})}catch(e){}}
+S.crash.pause();AC.resume();if(mode=='tilt')await askTilt();if(fresh)reset();release();state='play';ui();watch();hint()}
 $('menu').onclick=()=>play(true);
 $('again').onclick=()=>{if(performance.now()-overAt>700)play(true)};$('home').onclick=()=>$('quit').onclick();
 let near=0,topSpd=0,popT=0;
