@@ -85,6 +85,9 @@ h1{margin:0;font-size:clamp(34px,10vw,70px);color:#f2b51d}
 #set #quit{background:none;border:0;color:#ff8a7a;font-size:15px;padding:8px}
 #note{font-size:12px;color:#8ea6b3}
 @media(max-height:520px){#panel{gap:6px;padding:10px}#panel h1{font-size:20px}#set #res{padding:8px;font-size:17px}#panel .two button,#panel .row{padding:6px 12px}#set #quit{padding:2px}#note{display:none}}
+#rot{display:none;position:fixed;inset:0;z-index:99;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0a101a;color:#f5b62e;font-size:20px;text-align:center}
+#rot b{font-size:64px}
+#rotsw{margin-top:18px;padding:10px 18px;border:1px solid #f5b62e;border-radius:10px;background:none;color:#fff;font:inherit;font-size:15px}
 </style></head><body>
 <div id="top"><span>Distance<b id="di">0 m</b></span><span>Score<b id="sc">0</b></span><span>Best<b id="hi">0</b></span></div>
 <svg id="gauge" viewBox="0 0 160 100"><text id="spd" x="80" y="80" text-anchor="middle" fill="#fff" font-size="32" font-weight="700">0</text><text x="80" y="96" text-anchor="middle" fill="#ccc" font-size="12">km/h</text></svg>
@@ -95,10 +98,12 @@ h1{margin:0;font-size:clamp(34px,10vw,70px);color:#f2b51d}
 <path d="M100 17l7 -9h7l-7 9z M100 92l7 -9h7l-7 9zM118 17l7 -9h7l-7 9z M118 92l7 -9h7l-7 9zM240 17l7 -9h7l-7 9z M240 92l7 -9h7l-7 9zM258 17l7 -9h7l-7 9z M258 92l7 -9h7l-7 9z" fill="#ffcc33"/>
 <text x="190" y="59" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="900" font-size="25" fill="#fff8e0">TAP TO PLAY</text>
 <g fill="none" stroke="#ffcc33" stroke-width="6"><path class="c c0" d="M6 30l14 20l-14 20" /><path class="c c1" d="M19 30l14 20l-14 20" /><path class="c c2" d="M32 30l14 20l-14 20" /><path class="c c0" d="M374 30l-14 20l14 20" /><path class="c c1" d="M361 30l-14 20l14 20" /><path class="c c2" d="M348 30l-14 20l14 20" /></g></svg><div style="position:absolute;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));font-size:12px;opacity:.6"></div><div id="picks"><button id="skin2"><svg viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.500 5.500h7a2 2 0 0 1 1.9 1.300L19 11M4 11h16a1 1 0 0 1 1 1v5H3v-5a1 1 0 0 1 1-1zM5 17v2.500M19 17v2.500M6.500 14h2M15.500 14h2"/></svg><span>Cars</span></button><button id="md2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M18.700 5.300l-1.800 1.800M7.100 16.900l-1.800 1.800"/></svg><span>Time</span></button><button id="lv"><svg viewBox="0 0 24 24"><path d="M4 20v-5M10 20V10M16 20V7M21 20V4"/></svg><span id="lvn">Mode</span></button></div></div>
+<div id="hint" style="position:fixed;left:14px;top:92px;z-index:5;padding:10px 14px;border:1px solid #f5b62e;border-radius:10px;background:rgba(10,16,24,.85);color:#fff;font-size:14px;line-height:1.6;opacity:0;transition:opacity .6s;pointer-events:none">← → or A D : Steer<br>↑, W or Space : Boost</div>
+<div id="rot"><b>⟳</b><span>Rotate your phone to play</span><button id="rotsw"></button></div>
 <div class="scr" id="set"><div id="panel"><h1>Paused</h1><button id="res">▶ Resume</button>
 <div class="two"><button id="skin"></button><button id="md"></button></div>
-<button class="row" id="snd"></button><button class="row" id="ctl"></button>
-<button id="quit">Quit to Home</button><div id="note"></div></div></div>
+<button class="row" id="snd"></button><button class="row" id="ctl"></button><button class="row" id="orn"></button>
+<button id="quit">Quit to Home</button><div id="note"></div><div id="keys" style="display:none;font-size:12px;opacity:.7;margin-top:8px;text-align:center">Keys: ← → or A D to steer · ↑, W or Space to boost</div></div></div>
 <div class="scr" id="end" style="background:#0d171cee"><h1 id="et">Crashed</h1><div id="es" style="font-size:54px;font-weight:700;color:#8fe04a"></div><div id="rows" style="width:min(300px,86%);line-height:1.9"></div><button id="again">Race again</button><button id="home">Home</button></div>
 <div id="box"><div id="bh"><b id="bt"></b><button id="bx" aria-label="Close">✕</button></div><div id="grid"></div></div>
 <div id="pop" style="position:fixed;top:24%;width:100%;text-align:center;font-size:26px;font-weight:700;color:#8fe04a;pointer-events:none"></div>
@@ -119,9 +124,9 @@ const scene=new T.Scene();scene.background=new T.Color(0x2a3c42);scene.fog=new T
 const cam=new T.PerspectiveCamera(62,1,.1,400);
 const comp=new T.EffectComposer(R);comp.addPass(new T.RenderPass(scene,cam));
 const bloom=new T.UnrealBloomPass(new T.Vector2(256,256),.95,.55,.7);comp.addPass(bloom);
-const grade=new T.ShaderPass({uniforms:{tDiffuse:{value:null},lo:{value:new T.Vector3(1,1,1)},hi:{value:new T.Vector3(1,1,1)},con:{value:1},sat:{value:1},exp:{value:1},vig:{value:.4},blur:{value:0}},
+const grade=new T.ShaderPass({uniforms:{tDiffuse:{value:null},lo:{value:new T.Vector3(1,1,1)},hi:{value:new T.Vector3(1,1,1)},con:{value:1},sat:{value:1},exp:{value:1},vig:{value:.4},blur:{value:0},car:{value:new T.Vector2(.5,.3)},rad:{value:new T.Vector2(.2,.15)}},
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform sampler2D tDiffuse;uniform vec3 lo,hi;uniform float con,sat,exp,vig,blur;varying vec2 v;void main(){float k=blur*(smoothstep(.12,.45,abs(v.x-.5))+.7*smoothstep(.3,.05,v.y));vec2 dir=(v-vec2(.5,.66))*k*.09;vec3 c=vec3(0.);for(int i=0;i<8;i++)c+=texture2D(tDiffuse,v-dir*(float(i)/7.)).rgb;c*=exp/8.;float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,sat);c*=mix(lo,hi,smoothstep(.08,.6,l));c=(c-.5)*con+.5;c*=1.-vig*pow(distance(v,vec2(.5,.55)),2.);gl_FragColor=vec4(clamp(c,0.,1.),1.);}'});
+ fragmentShader:'uniform sampler2D tDiffuse;uniform vec3 lo,hi;uniform float con,sat,exp,vig,blur;uniform vec2 car,rad;varying vec2 v;void main(){float k=blur*(smoothstep(.12,.45,abs(v.x-.5))+.7*smoothstep(.3,.05,v.y))*smoothstep(1.,1.45,length((v-car)/rad));vec2 dir=(v-vec2(.5,.66))*k*.09;vec3 c=vec3(0.);for(int i=0;i<8;i++)c+=texture2D(tDiffuse,v-dir*(float(i)/7.)).rgb;c*=exp/8.;float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,sat);c*=mix(lo,hi,smoothstep(.08,.6,l));c=(c-.5)*con+.5;c*=1.-vig*pow(distance(v,vec2(.5,.55)),2.);gl_FragColor=vec4(clamp(c,0.,1.),1.);}'});
 comp.addPass(grade);
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);comp.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
@@ -309,7 +314,7 @@ const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:0xaacbd6,transpa
 // traffic: one vehicle per row, so a free lane always exists
 const LANES=[-6.3,-2.1,2.1,6.3];
 const traffic=[0,1,2,3,4,0,3,2].map((k,i)=>{const[g,half]=ride(i==5?4:k,[0,1,2,3,4,5,7,7][i]),o=addR(g);o.userData.half=half;o.userData.wide=(i==5||k==4)?1.2:1.37;
- const z=(half>3?3.15:2.05)+.14,bm=glow(0xffb000),bh=glowM(0xff9500,.95);o.userData.blink={};
+ const z=(half>3?3.15:2.05)+.14,bm=glow(0xffb000),bh=glowM(0xff9500,.95);bm.fog=bh.fog=false;o.userData.blink={};
  for(const q of[-1,1]){const x=q*(o.userData.wide-.3),a=part(o,bm,.32,.2,.06,x,.2,z),h=new T.Mesh(new T.PlaneGeometry(1.7,1.7),bh);
   h.position.set(x,.2,z+.05);o.add(h);a.visible=h.visible=false;o.userData.blink[q]=[a,h]}return o});
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -319,7 +324,7 @@ const keys={l:0,r:0,g:0},touches=new Set();
 // touch = crash: our half width 1.70 + theirs, minus a paint-thin margin
 const hits=(dx,dz,u)=>Math.abs(dx)<1.7+u.wide-.06&&Math.abs(dz)<u.half+.3;
 const DIFF={easy:{name:'Easy',g0:29,g1:17.5,add:0,tv:.62,turn:0,note:'Steady traffic',col:'#8fe04a',n:1},
- medium:{name:'Medium',g0:23,g1:15.5,add:22,tv:.70,turn:0,note:'Faster and heavier traffic',col:'#ffc93c',n:2},
+ medium:{name:'Medium',g0:23,g1:15.5,add:22,tv:.70,turn:0,note:'Faster, heavier traffic',col:'#ffc93c',n:2},
  hard:{name:'Hard',g0:22,g1:16,add:30,tv:.70,turn:.75,note:'Cars signal and switch lanes',col:'#ff5a4a',n:3}};
 let diff=store.get('nd_diff');if(!DIFF[diff])diff='easy';
 const gap=()=>Math.max(DIFF[diff].g1,DIFF[diff].g0-dist/170);
@@ -361,7 +366,19 @@ async function askTilt(){const D=window.DeviceOrientationEvent;let ok=!!D;
  if(!ok)noTilt()}
 function noTilt(){mode='btn';ui();$('note').textContent='Tilt is not available here, so buttons are on.';if(state=='play'){paused=true;state='pause';release();ui();$('note').textContent='No tilt sensor access. Open the https link in Chrome or Safari, or use buttons.'}}
 function watch(){got=false;base=null;if(mode=='tilt')setTimeout(()=>{if(!got&&state=='play'&&mode=='tilt')noTilt()},1500)}
-async function play(fresh){S.crash.pause();AC.resume();if(mode=='tilt')await askTilt();if(fresh)reset();release();state='play';ui();watch()}
+const isPC=()=>!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);
+function hint(){if(!isPC()||store.get('nd_hint'))return;store.set('nd_hint','1');const h=$('hint');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,7000)}
+if(isPC())$('keys').style.display='block';
+// screen direction: chosen in settings, horizontal by default
+const mq=q=>!!(window.matchMedia&&matchMedia(q).matches),touchDev=()=>mq('(pointer:coarse)');
+let orn=store.get('nd_orn')=='v'?'v':'h';
+function fitScreen(){const bad=touchDev()&&mq('(orientation:portrait)')!=(orn=='v');$('rot').style.display=bad?'flex':'none';
+ if(bad&&state=='play'){state='pause';paused=true;release();ui()}}
+function lockScreen(){try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock(orn=='v'?'portrait':'landscape');p&&p.then(fitScreen,fitScreen)}catch(e){}fitScreen()}
+function setScreen(v){orn=v;store.set('nd_orn',v);setRow('orn','Screen',v=='v'?'Vertical':'Horizontal');
+ $('rotsw').textContent=v=='v'?'Play horizontal instead':'Play vertical instead';lockScreen()}
+
+async function play(fresh){S.crash.pause();AC.resume();if(mode=='tilt')await askTilt();if(fresh)reset();release();state='play';ui();watch();hint()}
 $('menu').onclick=()=>play(true);
 $('again').onclick=()=>{if(performance.now()-overAt>700)play(true)};$('home').onclick=()=>$('quit').onclick();
 let near=0,topSpd=0,popT=0;
@@ -376,8 +393,8 @@ $('gear').onclick=()=>{paused=state=='play';state='pause';release();ui()};
 $('res').onclick=()=>play(!paused);
 $('quit').onclick=()=>{state='menu';reset();$('msg').textContent=best;ui()};
 $('ctl').onclick=async()=>{mode=mode=='tilt'?'btn':'tilt';store.set('nd_mode',mode);ui();if(mode=='tilt')await askTilt()};
-const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g'};
-addEventListener('keydown',e=>{if(KM[e.key])keys[KM[e.key]]=1});addEventListener('keyup',e=>{if(KM[e.key])keys[KM[e.key]]=0});
+const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g',' ':'g'};
+addEventListener('keydown',e=>{if(e.key==' '&&state=='play')e.preventDefault();if(KM[e.key])keys[KM[e.key]]=1});addEventListener('keyup',e=>{if(KM[e.key])keys[KM[e.key]]=0});
 for(const[id,k]of[['L','l'],['R','r']]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();keys[k]=1};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys[k]=0}
 R.domElement.addEventListener('pointerdown',e=>touches.add(e.pointerId));
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>touches.delete(e.pointerId));
@@ -405,11 +422,11 @@ const beamTex=tex(256,512,x=>{x.filter='blur(14px)';for(const c of[82,174]){cons
   x.fillStyle=g;x.beginPath();x.moveTo(c-16,500);x.lineTo(c-58,30);x.lineTo(c+58,30);x.lineTo(c+16,500);x.fill()}});
 const beams=new T.Mesh(new T.PlaneGeometry(8,19),new T.MeshBasicMaterial({map:beamTex,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
 beams.rotation.x=-Math.PI/2;beams.position.set(0,.05,-10.6);scene.add(beams);
-const spot=new T.SpotLight(0xeef4ff,0,70,.42,.6,1);spot.position.set(0,1.6,-1);spot.target.position.set(0,0,-30);scene.add(spot,spot.target);
+const spot=new T.SpotLight(0xeef4ff,0,34,.42,.6,1);spot.position.set(0,1.6,-1);spot.target.position.set(0,0,-30);scene.add(spot,spot.target);
 const pm=new T.PMREMGenerator(R);let envRT=null;
 let mood=store.get('nd_time');if(!MODES[mood])mood='night';
 function setMood(){const m=MODES[mood];
- beams.material.opacity=.5*(m.head||0);beams.visible=!!m.head;spot.intensity=2.2*(m.head||0);
+ beams.material.opacity=.5*(m.head||0);beams.visible=!!m.head;spot.intensity=1.1*(m.head||0);
  scene.background=tex(16,256,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h*.36);q.addColorStop(0,m.sky[0]);q.addColorStop(1,m.sky[1]);x.fillStyle=q;x.fillRect(0,0,w,h)});
  scene.fog.color.set(m.sky[1]);scene.fog.density=m.fog;
  const e=tex(256,128,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,m.sky[0]);q.addColorStop(.5,m.sky[1]);q.addColorStop(.56,'#24282c');q.addColorStop(1,'#07090a');x.fillStyle=q;x.fillRect(0,0,w,h);
@@ -492,6 +509,10 @@ const after=(o,k)=>{const l=Object.keys(o);return l[(l.indexOf(k)+1)%l.length]};
 for(const[id,k]of[['md','mode'],['md2','mode'],['skin','car'],['skin2','car']])$(id).onclick=e=>{e.stopPropagation();openBox(k)};
 $('lv').onclick=e=>{e.stopPropagation();openBox('diff')};
 $('bx').onclick=()=>{$('box').style.display='none';boxKind=null};
+$('orn').onclick=$('rotsw').onclick=e=>{e.stopPropagation();setScreen(orn=='v'?'h':'v')};
+if(!touchDev())$('orn').style.display='none';
+addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,200));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lockScreen()});
 $('snd').onclick=()=>{soundOn=!soundOn;store.set('nd_sound',soundOn?'1':'0');setSound()};
 setMood();setSkin();setSound();
 reset();ui();$('msg').textContent=best;
@@ -510,7 +531,7 @@ function loop(t){requestAnimationFrame(loop);const dt=state=='pause'?0:Math.min(
  if(on||state=='menu')for(const c of traffic){if(!on)c.position.x=c.position.x<0?-6.3:6.3;c.position.z+=tv*dt;
   if(c.position.z>14){c.position.z=Math.min(...traffic.map(o=>o.position.z))-gap();c.position.x=pick(LANES);c.userData.passed=false;c.userData.turn=0;c.userData.may=true}
   if(on)shiftLane(c,dt,traffic,DIFF[diff].turn);
-  for(const q of[-1,1])for(const l of c.userData.blink[q])l.visible=c.userData.turn==q&&(c.userData.t*3.3%1)<.55;
+  for(const q of[-1,1])for(const l of c.userData.blink[q]){l.visible=c.userData.turn==q&&(c.userData.t*3.3%1)<.55;if(l.geometry&&l.geometry.type=='PlaneGeometry')l.scale.setScalar(1+Math.max(0,-c.position.z-20)/45)}
   sync(c);if(on&&hits(c.position.x-x,c.position.z,c.userData))over();
   else if(on&&!c.userData.passed&&c.position.z>c.userData.half+.3){c.userData.passed=true;if(Math.abs(c.position.x-x)<3.8){near++;sfx('nearmiss');score+=100;popT=1;$('pop').textContent='Near miss +100'}}}
  for(let i=0;i<RN;i++){const j=i*6;rp[j+1]-=22*dt;rp[j+4]-=22*dt;rp[j+2]+=v*.7*dt;rp[j+5]=rp[j+2]+.15+fast*3;if(rp[j+2]>10)drop(i,rnd(1,12));if(rp[j+4]<0)drop(i,18)}
@@ -524,7 +545,11 @@ function loop(t){requestAnimationFrame(loop);const dt=state=='pause'?0:Math.min(
  $('spd').textContent=shown;bars.forEach((b,i)=>b.setAttribute('opacity',i<shown/320*22?1:.22));
  $('di').textContent=Math.round(dist)+' m';$('sc').textContent=Math.floor(score);
  grade.uniforms.blur.value=Math.min(1,fast*1.6);
+ {const P=(dx,dy)=>new T.Vector3(me.position.x+dx,me.position.y+dy,me.position.z).project(cam),o=P(0,.6);
+  grade.uniforms.car.value.set(o.x*.5+.5,o.y*.5+.5);grade.uniforms.rad.value.set(Math.abs(P(1.9,0).x-o.x)*.5,Math.abs(P(0,2.2).y-o.y)*.5)}
  comp.render()}
 requestAnimationFrame(loop);
+
+setScreen(orn);
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
 </body></html>
